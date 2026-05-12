@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Prótesis de pata de gato - Spline cúbico</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            max-width: 1100px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 1.6rem;
+            margin-top: 0;
+            color: #2c3e66;
+            border-left: 5px solid #4caf50;
+            padding-left: 1rem;
+        }
+        .sub {
+            color: #2c5a2e;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .controls {
+            flex: 1.2;
+            min-width: 260px;
+            background: #f9fbfd;
+            padding: 1rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .canvas-container {
+            flex: 2;
+            min-width: 450px;
+            background: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.5rem;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            background: #fefefe;
+            border-radius: 0.75rem;
+            border: 1px solid #ddd;
+            display: block;
+        }
+        .param-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #1e3c5c;
+            margin-bottom: 0.3rem;
+            font-size: 0.85rem;
+        }
+        input {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #4caf50;
+        }
+        .value-display {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        hr {
+            margin: 1rem 0;
+            border: none;
+            border-top: 1px solid #ccc;
+        }
+        .note {
+            font-size: 0.8rem;
+            color: #4a5b6e;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        button {
+            background: #2c6e2c;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+        button:hover {
+            background: #1e4a1e;
+        }
+        @media (max-width: 780px) {
+            .flex-row { flex-direction: column; }
+            .canvas-container { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1> Diseño de prótesis para pata de gato</h1>
+    <div class="sub">Spline cúbico natural — Adaptación del método de Ardenghi & Buffo (2015)</div>
+
+    <div class="flex-row">
+        <!-- Panel de controles -->
+        <div class="controls">
+            <div class="param-group">
+                <label> Altura hombro (H) <span id="H_val" class="value-display">250</span> mm</label>
+                <input type="range" id="H" min="150" max="350" step="1" value="250">
+            </div>
+            <div class="param-group">
+                <label> Largo muñón (Lm) <span id="Lm_val" class="value-display">70</span> mm</label>
+                <input type="range" id="Lm" min="40" max="120" step="1" value="70">
+            </div>
+            <div class="param-group">
+                <label> Perímetro muñón (p) <span id="p_val" class="value-display">110</span> mm</label>
+                <input type="range" id="p" min="70" max="150" step="1" value="110">
+            </div>
+            <div class="param-group">
+                <label>Largo metatarso (Lp1) <span id="Lp1_val" class="value-display">45</span> mm</label>
+                <input type="range" id="Lp1" min="30" max="70" step="1" value="45">
+            </div>
+            <div class="param-group">
+                <label> Largo dedos (Lp2) <span id="Lp2_val" class="value-display">25</span> mm</label>
+                <input type="range" id="Lp2" min="10" max="45" step="1" value="25">
+            </div>
+            <div class="param-group">
+                <label> Altura dedo (L_dedo) <span id="L_dedo_val" class="value-display">10</span> mm</label>
+                <input type="range" id="L_dedo" min="5" max="25" step="1" value="10">
+            </div>
+            <div class="param-group">
+                <label>Ángulo apoyo (grados) <span id="ang_val" class="value-display">25</span>°</label>
+                <input type="range" id="angulo" min="10" max="40" step="1" value="25">
+            </div>
+            <div class="param-group">
+                <label> Espesor placa <span id="placa_val" class="value-display">5</span> mm</label>
+                <input type="range" id="placa" min="2" max="12" step="0.5" value="5">
+            </div>
+            <hr>
+            <button id="resetBtn">↺ Restablecer valores originales</button>
+            <div class="note"> Los puntos rojos son los 6 puntos de control. <br> La curva verde es el spline cúbico natural.</div>
+        </div>
+
+        <!-- Canvas para el gráfico -->
+        <div class="canvas-container">
+            <canvas id="splineCanvas" width="600" height="500" style="width:100%; height:auto; max-width:600px; aspect-ratio:600/500"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- Referencias DOM -----
+        const canvas = document.getElementById('splineCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Sliders y displays
+        const H_slider = document.getElementById('H');
+        const Lm_slider = document.getElementById('Lm');
+        const p_slider = document.getElementById('p');
+        const Lp1_slider = document.getElementById('Lp1');
+        const Lp2_slider = document.getElementById('Lp2');
+        const L_dedo_slider = document.getElementById('L_dedo');
+        const angulo_slider = document.getElementById('angulo');
+        const placa_slider = document.getElementById('placa');
+
+        const H_span = document.getElementById('H_val');
+        const Lm_span = document.getElementById('Lm_val');
+        const p_span = document.getElementById('p_val');
+        const Lp1_span = document.getElementById('Lp1_val');
+        const Lp2_span = document.getElementById('Lp2_val');
+        const L_dedo_span = document.getElementById('L_dedo_val');
+        const angulo_span = document.getElementById('ang_val');
+        const placa_span = document.getElementById('placa_val');
+
+        // Valores por defecto (gato típico)
+        const defaults = {
+            H: 250, Lm: 70, p: 110, Lp1: 45, Lp2: 25, L_dedo: 10, angulo: 25, placa: 5
+        };
+
+        // ----- Implementación de Spline Cúbico Natural (JavaScript) -----
+        // Dados arrays t[] (nodos) y valores y[] (misma longitud), devuelve una función evaluable.
+        function naturalCubicSpline(t, y) {
+            const n = t.length;
+            if (n !== y.length) throw new Error('t y y deben tener misma longitud');
+            if (n < 2) return () => 0;
+
+            // Diferencias h
+            const h = new Array(n-1);
+            for (let i = 0; i < n-1; i++) h[i] = t[i+1] - t[i];
+
+            // construir sistema tridiagonal para segundas derivadas (z)
+            // z[0] = 0, z[n-1] = 0 (natural)
+            const A = new Array(n).fill(0).map(() => new Array(n).fill(0));
+            const b = new Array(n).fill(0);
+
+            // condición natural extremos: z0=0, zn-1=0
+            A[0][0] = 1; b[0] = 0;
+            A[n-1][n-1] = 1; b[n-1] = 0;
+
+            for (let i = 1; i < n-1; i++) {
+                A[i][i-1] = h[i-1];
+                A[i][i] = 2 * (h[i-1] + h[i]);
+                A[i][i+1] = h[i];
+                // lado derecho: 6*((y[i+1]-y[i])/h[i] - (y[i]-y[i-1])/h[i-1])
+                const right = 6 * ((y[i+1] - y[i]) / h[i] - (y[i] - y[i-1]) / h[i-1]);
+                b[i] = right;
+            }
+
+            // Resolver sistema tridiagonal (Thomas)
+            const cp = new Array(n).fill(0);
+            const dp = new Array(n).fill(0);
+            cp[0] = A[0][1] / A[0][0];
+            dp[0] = b[0] / A[0][0];
+            for (let i = 1; i < n; i++) {
+                const denom = A[i][i] - (i > 0 ? A[i][i-1] * cp[i-1] : 0);
+                if (i < n-1) cp[i] = A[i][i+1] / denom;
+                dp[i] = (b[i] - (i > 0 ? A[i][i-1] * dp[i-1] : 0)) / denom;
+            }
+            const z = new Array(n).fill(0);
+            z[n-1] = dp[n-1];
+            for (let i = n-2; i >= 0; i--) {
+                z[i] = dp[i] - cp[i] * z[i+1];
+            }
+
+            // Coeficientes de cada segmento: para intervalo i (de t_i a t_{i+1})
+            const coeffs = [];
+            for (let i = 0; i < n-1; i++) {
+                const dx = h[i];
+                const a = y[i];
+                const b_coef = (y[i+1]-y[i])/dx - dx*(2*z[i] + z[i+1])/6;
+                const c = z[i]/2;
+                const d = (z[i+1] - z[i])/(6*dx);
+                coeffs.push({ a, b: b_coef, c, d, x0: t[i], dx });
+            }
+
+            // Función evaluadora
+            return function(x) {
+                if (x <= t[0]) return y[0];
+                if (x >= t[n-1]) return y[n-1];
+                // encontrar intervalo
+                let i = 0;
+                while (i < n-1 && x > t[i+1]) i++;
+                const seg = coeffs[i];
+                const delta = x - seg.x0;
+                return seg.a + seg.b * delta + seg.c * delta * delta + seg.d * delta * delta * delta;
+            };
+        }
+
+        // ----- Parámetros dinámicos -----
+        function getParams() {
+            return {
+                H: parseFloat(H_slider.value),
+                Lm: parseFloat(Lm_slider.value),
+                p: parseFloat(p_slider.value),
+                Lp1: parseFloat(Lp1_slider.value),
+                Lp2: parseFloat(Lp2_slider.value),
+                L_dedo: parseFloat(L_dedo_slider.value),
+                angulo: parseFloat(angulo_slider.value),
+                placa: parseFloat(placa_slider.value)
+            };
+        }
+
+        function updateDisplays() {
+            H_span.innerText = H_slider.value;
+            Lm_span.innerText = Lm_slider.value;
+            p_span.innerText = p_slider.value;
+            Lp1_span.innerText = Lp1_slider.value;
+            Lp2_span.innerText = Lp2_slider.value;
+            L_dedo_span.innerText = L_dedo_slider.value;
+            angulo_span.innerText = angulo_slider.value;
+            placa_span.innerText = parseFloat(placa_slider.value).toFixed(1);
+        }
+
+        // Calcula los puntos de control según ecuaciones
+        function computeControlPoints(params) {
+            const { H, Lm, p, Lp1, Lp2, L_dedo, angulo, placa } = params;
+            const r = p / (2 * Math.PI);
+            const y1 = H - Lm;               // altura trasera encaje
+            const rad = angulo * Math.PI / 180;
+            const y3 = Math.tan(rad) * Lp1;
+            
+            // Seis puntos de control (x, y)
+            const x_pts = [
+                -r - placa,   // punto 1
+                -r - placa,   // punto 2
+                -Lp1,         // punto 3
+                0,            // punto 4
+                Lp1,          // punto 5
+                Lp1 + Lp2     // punto 6
+            ];
+            const y_pts = [
+                y1,           // punto 1
+                Lm,           // punto 2
+                12,           // punto 3 (valor fijo tomado del artículo)
+                y3,           // punto 4
+                0,            // punto 5 (suelo)
+                L_dedo        // punto 6
+            ];
+            return { x_pts, y_pts };
+        }
+
+        // Genera t_knots equiespaciados entre -1 y 1 (6 puntos)
+        function getTKnots() {
+            return [-1, -0.6, -0.2, 0.2, 0.6, 1];
+        }
+
+        // Dibuja el spline y los puntos en el canvas
+        function redraw() {
+            const params = getParams();
+            const { x_pts, y_pts } = computeControlPoints(params);
+            const t_knots = getTKnots();   // longitud 6
+
+            // Crear splines paramétricos: x(t) e y(t)
+            const splineX = naturalCubicSpline(t_knots, x_pts);
+            const splineY = naturalCubicSpline(t_knots, y_pts);
+
+            // Evaluación en muchos puntos t para la curva suave
+            const N = 250;
+            const tmin = -1, tmax = 1;
+            const curvePoints = [];
+            for (let i = 0; i <= N; i++) {
+                const t = tmin + (i / N) * (tmax - tmin);
+                const x = splineX(t);
+                const y = splineY(t);
+                curvePoints.push({ x, y });
+            }
+
+            // También puntos de control originales (solo para dibujar)
+            const controlPoints = x_pts.map((x, idx) => ({ x, y: y_pts[idx] }));
+
+            // Escalar al canvas: margen, determinar rangos
+            let minX = Math.min(...x_pts, ...curvePoints.map(p => p.x)) - 5;
+            let maxX = Math.max(...x_pts, ...curvePoints.map(p => p.x)) + 5;
+            let minY = Math.min(...y_pts, ...curvePoints.map(p => p.y)) - 5;
+            let maxY = Math.max(...y_pts, ...curvePoints.map(p => p.y)) + 5;
+            
+            // Ajuste para que no quede apretado
+            const padX = (maxX - minX) * 0.05 || 10;
+            const padY = (maxY - minY) * 0.05 || 10;
+            minX -= padX;
+            maxX += padX;
+            minY -= padY;
+            maxY += padY;
+
+            const width = canvas.width, height = canvas.height;
+            // Transformación: x -> col, y -> fila (invertido porque Y crece hacia arriba en matemática)
+            function mapX(x) { return ((x - minX) / (maxX - minX)) * width; }
+            function mapY(y) { return height - ((y - minY) / (maxY - minY)) * height; }
+
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar grilla ligera
+            ctx.save();
+            ctx.beginPath();
+            ctx.strokeStyle = "#ccc";
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 4; i++) {
+                const x = minX + (i/4)*(maxX-minX);
+                const xp = mapX(x);
+                ctx.beginPath();
+                ctx.moveTo(xp, 0);
+                ctx.lineTo(xp, height);
+                ctx.stroke();
+                const y = minY + (i/4)*(maxY-minY);
+                const yp = mapY(y);
+                ctx.beginPath();
+                ctx.moveTo(0, yp);
+                ctx.lineTo(width, yp);
+                ctx.stroke();
+            }
+            
+            // Dibujar curva spline
+            ctx.beginPath();
+            let first = true;
+            for (let pt of curvePoints) {
+                const xc = mapX(pt.x);
+                const yc = mapY(pt.y);
+                if (first) {
+                    ctx.moveTo(xc, yc);
+                    first = false;
+                } else {
+                    ctx.lineTo(xc, yc);
+                }
+            }
+            ctx.strokeStyle = "#2e7d32";
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+
+            // Dibujar puntos de control (círculos rojos)
+            for (let cp of controlPoints) {
+                const cx = mapX(cp.x);
+                const cy = mapY(cp.y);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, 2*Math.PI);
+                ctx.fillStyle = "#e63946";
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 12px 'Segoe UI'";
+                ctx.shadowBlur = 0;
+            }
+            // Etiquetas pequeñas de los puntos (opcional)
+            ctx.fillStyle = "#333";
+            ctx.font = "11px monospace";
+            for (let i=0; i<controlPoints.length; i++) {
+                const cp = controlPoints[i];
+                const cx = mapX(cp.x);
+                const cy = mapY(cp.y);
+                ctx.fillText(`${i+1}`, cx-3, cy-4);
+            }
+
+            // ejes (opcional: línea horizontal en y=0)
+            const y0scr = mapY(0);
+            if (y0scr >=0 && y0scr <= height) {
+                ctx.beginPath();
+                ctx.moveTo(0, y0scr);
+                ctx.lineTo(width, y0scr);
+                ctx.strokeStyle = "#888";
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5,4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            
+            ctx.fillStyle = "#2c3e66";
+            ctx.font = "12px 'Segoe UI'";
+            ctx.fillText(`H=${params.H} mm  Lm=${params.Lm} mm  ángulo=${params.angulo}°`, 10, 20);
+            ctx.restore();
+        }
+
+        // Inicializar eventos
+        function setupEvents() {
+            const sliders = [H_slider, Lm_slider, p_slider, Lp1_slider, Lp2_slider, L_dedo_slider, angulo_slider, placa_slider];
+            sliders.forEach(sl => {
+                sl.addEventListener('input', () => {
+                    updateDisplays();
+                    redraw();
+                });
+            });
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                H_slider.value = defaults.H;
+                Lm_slider.value = defaults.Lm;
+                p_slider.value = defaults.p;
+                Lp1_slider.value = defaults.Lp1;
+                Lp2_slider.value = defaults.Lp2;
+                L_dedo_slider.value = defaults.L_dedo;
+                angulo_slider.value = defaults.angulo;
+                placa_slider.value = defaults.placa;
+                updateDisplays();
+                redraw();
+            });
+        }
+
+        // Ajuste de tamaño del canvas físico (resolución fija)
+        function initCanvasSize() {
+            // Mantener dimensiones internas 600x500, que ya está en el HTML
+            canvas.width = 600;
+            canvas.height = 500;
+        }
+
+        // Carga inicial
+        function init() {
+            initCanvasSize();
+            updateDisplays();
+            setupEvents();
+            redraw();
+            window.addEventListener('resize', () => redraw()); // solo redibuja, mantiene resolución canvas
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
